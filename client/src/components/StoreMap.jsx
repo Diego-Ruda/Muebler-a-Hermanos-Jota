@@ -1,4 +1,4 @@
-import { Clock, MapPin, Route } from '@gravity-ui/icons';
+import { Clock, House, MapPin, Route } from '@gravity-ui/icons';
 
 const STORE_ADDRESS = 'Av. San Juan 2847, CABA';
 const MAP_EMBED_URL = `https://www.google.com/maps?q=${encodeURIComponent(
@@ -12,8 +12,15 @@ export default function StoreMap() {
   return (
     <>
       <div className="ubicacion-header">
+        <span className="section-tag">
+          <House className="section-heading-icon" aria-hidden="true" />
+          DONDE SUCEDE TODO
+        </span>
         <h2 className="section-title ubicacion-title">
-          <MapPin className="ubicacion-icon" aria-hidden="true" />
+          <MapPin
+            className="section-heading-icon section-heading-icon--title"
+            aria-hidden="true"
+          />
           UBICACIÓN
         </h2>
       </div>

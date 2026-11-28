@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { LayoutList } from '@gravity-ui/icons';
 import { useAuth } from '../auth/AuthContext';
 import {
   Description,
@@ -45,7 +46,10 @@ function CatalogPage({ products = [], loading, error, onAddToCart }) {
     <main>
       <section className="page-hero catalog-hero container">
         <div className="catalog-hero-copy">
-          <span className="section-tag">CATÁLOGO</span>
+          <span className="section-tag">
+            <LayoutList className="section-heading-icon" aria-hidden="true" />
+            CATÁLOGO
+          </span>
           <h1 className="catalog-hero-title">
             ¡TE DAMOS LA BIENVENIDA{' '}
             {welcomeName && (

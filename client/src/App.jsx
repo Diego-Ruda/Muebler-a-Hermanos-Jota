@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Route, Routes, useNavigate } from 'react-router-dom';
 import {
   CircleTree,
+  Flame,
+  Hammer,
   House,
   LayoutList,
   QuoteOpen,
@@ -203,7 +205,17 @@ function HomePage({ products, loading, error, onAddToCart }) {
             <div className="container">
               <div className="hero-destacados-header">
                 <span className="section-tag">SELECCIÓN</span>
-                <h2 className="section-title">PIEZAS DESTACADAS</h2>
+                <h2 className="section-title">
+                  <Flame
+                    className="section-heading-icon section-heading-icon--title"
+                    aria-hidden="true"
+                  />
+                  PIEZAS DESTACADAS
+                  <Flame
+                    className="section-heading-icon section-heading-icon--title"
+                    aria-hidden="true"
+                  />
+                </h2>
               </div>
               {loading && (
                 <p className="producto-loading" role="status">
@@ -259,8 +271,17 @@ function HomePage({ products, loading, error, onAddToCart }) {
 
       <section className="sustentabilidad">
         <div className="container">
-          <span className="section-tag">SUSTENTABILIDAD</span>
-          <h2 className="section-title">OFICIO, NO MODA</h2>
+          <span className="section-tag">
+            <CircleTree className="section-heading-icon" aria-hidden="true" />
+            SUSTENTABILIDAD
+          </span>
+          <h2 className="section-title">
+            <Hammer
+              className="section-heading-icon section-heading-icon--title"
+              aria-hidden="true"
+            />
+            OFICIO, NO MODA
+          </h2>
           <p className="section-description">
             Trabajamos maderas certificadas, aceites naturales y herrajes
             pensados para durar décadas. Cada pieza se puede restaurar; ninguna
@@ -292,12 +313,12 @@ function HomePage({ products, loading, error, onAddToCart }) {
       <section className="testimonios" id="testimonios">
         <div className="container">
           <span className="section-tag">
-            <QuoteOpen className="testimonios-icon" aria-hidden="true" />
+            <QuoteOpen className="section-heading-icon" aria-hidden="true" />
             TESTIMONIOS
           </span>
           <h2 className="section-title">
             <Video
-              className="testimonios-icon testimonios-icon--title"
+              className="section-heading-icon section-heading-icon--title"
               aria-hidden="true"
             />
             HISTORIAS QUE SE QUEDAN

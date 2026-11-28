@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { ShoppingCart } from '@gravity-ui/icons';
 import FlashMessage from './FlashMessage';
 import { PRODUCTS_API_URL, getAuthHeaders } from '../config/api';
 import { useAuth } from '../auth/AuthContext';
@@ -163,14 +164,16 @@ function ProductDetail({ onAddToCart, onProductDeleted }) {
     <section className="producto-detalle-container">
       <div className="producto-detalle-grid">
         {product.imagenUrl ? (
-          <img
-            className="producto-detalle-imagen"
-            src={product.imagenUrl}
-            alt={product.nombre}
-          />
+          <div className="product-image-link producto-detalle-imagen-link">
+            <img
+              className="producto-detalle-imagen"
+              src={product.imagenUrl}
+              alt={product.nombre}
+            />
+          </div>
         ) : (
           <div
-            className="producto-detalle-sin-imagen"
+            className="product-image-link producto-detalle-sin-imagen"
             role="img"
             aria-label="Imagen no disponible"
           >
@@ -207,6 +210,7 @@ function ProductDetail({ onAddToCart, onProductDeleted }) {
               type="button"
               onClick={() => onAddToCart?.(product)}
             >
+              <ShoppingCart aria-hidden="true" />
               Añadir al carrito
             </button>
             {isAdmin && (

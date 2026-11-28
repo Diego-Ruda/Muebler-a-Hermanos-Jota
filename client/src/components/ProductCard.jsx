@@ -1,3 +1,4 @@
+import { ShoppingCart } from '@gravity-ui/icons';
 import { Button, Card } from '@heroui/react';
 import { Link } from 'react-router-dom';
 
@@ -58,6 +59,7 @@ function ProductCard({ product, onAddToCart, badge }) {
           isDisabled={isOutOfStock}
           onPress={() => onAddToCart?.(product)}
         >
+          <ShoppingCart aria-hidden="true" />
           {isOutOfStock ? 'Agotado' : 'Añadir'}
         </Button>
       </Card.Footer>

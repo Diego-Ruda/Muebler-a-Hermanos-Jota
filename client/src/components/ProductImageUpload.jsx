@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { Picture, TrashBin } from '@gravity-ui/icons';
 import { Button } from '@heroui/react';
+import { resolveImageUrl } from '../config/api';
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = new Set([
@@ -11,26 +13,16 @@ const ACCEPTED_IMAGE_TYPES = new Set([
 
 function ProductImageUpload({
   imageUrl,
-  file,
-  onFileChange,
+  onUpload,
   onImageUrlClear,
   disabled = false,
+  isUploading = false,
 }) {
   const fileInputRef = useRef(null);
-  const [previewUrl, setPreviewUrl] = useState(imageUrl);
   const [validationError, setValidationError] = useState('');
   const [isDragging, setIsDragging] = useState(false);
 
-  useEffect(() => {
-    if (!file) {
-      setPreviewUrl(imageUrl);
-      return undefined;
-    }
-
-    const objectUrl = URL.createObjectURL(file);
-    setPreviewUrl(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [file, imageUrl]);
+  const previewUrl = resolveImageUrl(imageUrl);
 
   function handleFiles(files) {
     const selectedFile = files?.[0];
@@ -50,7 +42,11 @@ function ProductImageUpload({
     }
 
     setValidationError('');
-    onFileChange(selectedFile);
+    onUpload(selectedFile);
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   }
 
   function handleDrop(event) {
@@ -63,17 +59,12 @@ function ProductImageUpload({
   }
 
   function handleRemove() {
-    if (file) {
-      onFileChange(null);
-      setValidationError('');
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-      return;
-    }
-
     onImageUrlClear();
     setValidationError('');
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   }
 
   return (
@@ -84,8 +75,8 @@ function ProductImageUpload({
       <div className="product-image-heading">
         <h3 id="product-image-label">Imagen del producto</h3>
         <p>
-          Podés elegir un archivo para previsualizarlo o guardar una dirección
-          de imagen en el campo URL.
+          Elegí una imagen para guardarla en la base de datos o cargá una
+          dirección existente en el campo URL.
         </p>
       </div>
 
@@ -125,20 +116,17 @@ function ProductImageUpload({
                 alt="Vista previa de la imagen del producto"
               />
               <div className="product-image-preview-copy">
-                <strong>{file ? file.name : 'Imagen actual'}</strong>
-                <span>
-                  {file
-                    ? 'Vista previa local; todavía no se guarda en el servidor.'
-                    : 'Esta imagen se conserva mientras no cambies la URL.'}
-                </span>
+                <strong>Imagen actual</strong>
+                <span>Esta imagen queda guardada con el producto.</span>
               </div>
               <Button
-                className="product-image-action-button product-image-remove-button"
+                className="product-image-action-button product-image-remove-button button-with-icon"
                 type="button"
                 isDisabled={disabled}
                 onPress={handleRemove}
               >
-                {file ? 'Cancelar reemplazo' : 'Quitar imagen'}
+                <TrashBin aria-hidden="true" />
+                Quitar imagen
               </Button>
             </div>
           )}
@@ -152,12 +140,17 @@ function ProductImageUpload({
               <span>JPG, PNG, WebP o GIF · hasta 5 MB</span>
             </div>
             <Button
-              className="product-image-action-button product-image-select-button"
+              className="product-image-action-button product-image-select-button button-with-icon"
               type="button"
               isDisabled={disabled}
               onPress={() => fileInputRef.current?.click()}
             >
-              {previewUrl ? 'Reemplazar imagen' : 'Elegir imagen'}
+              <Picture aria-hidden="true" />
+              {isUploading
+                ? 'Guardando…'
+                : previewUrl
+                  ? 'Reemplazar imagen'
+                  : 'Elegir imagen'}
             </Button>
           </div>
         </div>
@@ -166,11 +159,9 @@ function ProductImageUpload({
             {validationError}
           </p>
         )}
-        {file && (
+        {isUploading && (
           <p className="product-image-storage-note" role="status">
-            El backend actual solo guarda `imagenUrl` por JSON. Para guardar
-            este archivo hace falta un endpoint multipart y almacenamiento
-            persistente.
+            Guardando imagen en la base de datos…
           </p>
         )}
       </div>

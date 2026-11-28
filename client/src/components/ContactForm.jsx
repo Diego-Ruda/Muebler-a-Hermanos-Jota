@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PaperPlane } from '@gravity-ui/icons';
 import { useAlerts } from './AlertsProvider';
 import { CONTACT_API_URL } from '../config/api';
 
@@ -189,7 +190,12 @@ function ContactForm() {
               </span>
             )}
           </div>
-          <button className="btn-primary" type="submit" disabled={isSubmitting}>
+          <button
+            className="btn-primary button-with-icon"
+            type="submit"
+            disabled={isSubmitting}
+          >
+            <PaperPlane aria-hidden="true" />
             {isSubmitting ? 'Enviando…' : 'Enviar mensaje'}
           </button>
         </form>

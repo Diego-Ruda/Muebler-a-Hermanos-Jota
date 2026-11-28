@@ -112,6 +112,7 @@ a {
 
 .mobile-admin-nav-button {
   display: none;
+  gap: 0.5rem;
 }
 
 .nav-separator {
@@ -153,6 +154,10 @@ a {
 .nav-button svg {
   width: 1rem;
   height: 1rem;
+}
+
+.admin-actions-button {
+  gap: 0.5rem;
 }
 
 .nav-button.nav-button--active {
@@ -473,12 +478,10 @@ a {
   cursor: pointer;
 }
 
-.menu-toggle span {
-  display: block;
+.menu-toggle svg {
+  color: var(--footer-text);
+  height: 1.5rem;
   width: 1.5rem;
-  height: 2px;
-  margin: 4px 0;
-  background-color: var(--footer-text);
 }
 
 .cart-nav-button {
@@ -653,6 +656,19 @@ a {
 
 .btn-primary:hover {
   background-color: var(--primary-200);
+}
+
+.button-with-icon {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.button-with-icon svg {
+  flex-shrink: 0;
+  height: 1rem;
+  width: 1rem;
 }
 
 .hero-cta-button {
@@ -1367,7 +1383,9 @@ a {
 }
 
 .product-add-button svg,
-.producto-detalle-acciones .anadir-al-carrito svg {
+.producto-detalle-acciones .anadir-al-carrito svg,
+.producto-detalle-acciones .editar-producto svg,
+.producto-detalle-acciones .eliminar-producto svg {
   flex-shrink: 0;
   height: 1rem;
   width: 1rem;
@@ -2270,12 +2288,19 @@ button.btn-primary:disabled {
 }
 
 .icon-btn {
+  align-items: center;
   background: none;
   border: none;
-  font-size: 1.8rem;
   cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
   color: var(--text-dark);
   line-height: 1;
+}
+
+.icon-btn svg {
+  height: 1.25rem;
+  width: 1.25rem;
 }
 
 .cart-body {
@@ -2347,15 +2372,22 @@ button.btn-primary:disabled {
 }
 
 .cart-qty-btn {
-  width: 2rem;
-  height: 2rem;
+  align-items: center;
   border: 0;
   background: transparent;
   color: var(--primary-300);
-  font-size: 1.1rem;
-  line-height: 1;
   cursor: pointer;
+  display: inline-flex;
   font-family: inherit;
+  height: 2rem;
+  justify-content: center;
+  line-height: 1;
+  width: 2rem;
+}
+
+.cart-qty-btn svg {
+  height: 0.9rem;
+  width: 0.9rem;
 }
 
 .cart-qty-value {

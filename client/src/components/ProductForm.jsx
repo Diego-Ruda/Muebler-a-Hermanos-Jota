@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Check, Plus } from '@gravity-ui/icons';
 import {
   Button,
   Checkbox,
@@ -9,6 +10,8 @@ import {
   TextField,
 } from '@heroui/react';
 import ProductImageUpload from './ProductImageUpload';
+import { useAlerts } from './AlertsProvider';
+import { PRODUCT_IMAGES_API_URL, getAuthHeaders } from '../config/api';
 
 const EMPTY_PRODUCT = {
   nombre: '',
@@ -37,11 +40,21 @@ function getInitialValues(product) {
 }
 
 function validateProduct(product) {
+  const missingFields = [];
+
   if (!product.nombre) {
-    return 'El nombre es obligatorio.';
+    missingFields.push('nombre');
   }
 
-  if (!Number.isFinite(product.precio) || product.precio < 0) {
+  if (!Number.isFinite(product.precio)) {
+    missingFields.push('precio');
+  }
+
+  if (missingFields.length > 0) {
+    return `Completá los campos obligatorios: ${missingFields.join(' y ')}.`;
+  }
+
+  if (product.precio < 0) {
     return 'El precio debe ser un número mayor o igual a 0.';
   }
 
@@ -56,27 +69,79 @@ function ProductForm({
   mode = 'create',
   initialProduct = EMPTY_PRODUCT,
   onSubmit,
+  token,
   isSubmitting = false,
   error = '',
   successMessage = '',
   submitLabel = 'Crear producto',
   submittingLabel = 'Guardando…',
 }) {
+  const { showAlert } = useAlerts();
   const [values, setValues] = useState(() => getInitialValues(initialProduct));
   const [validationError, setValidationError] = useState('');
-  const [imageFile, setImageFile] = useState(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [imageUploadError, setImageUploadError] = useState('');
 
   function handleChange(name, value) {
     setValues((currentValues) => ({ ...currentValues, [name]: value }));
   }
 
+  async function handleImageUpload(file) {
+    setIsUploadingImage(true);
+    setImageUploadError('');
+
+    try {
+      const formData = new FormData();
+      formData.append('imagen', file);
+
+      const response = await fetch(PRODUCT_IMAGES_API_URL, {
+        method: 'POST',
+        headers: getAuthHeaders(token),
+        body: formData,
+      });
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(
+          data?.mensaje || `No se pudo subir la imagen (${response.status}).`
+        );
+      }
+
+      const uploadedUrl = data?.url ?? data?.imagenUrl ?? '';
+      handleChange('imagenUrl', uploadedUrl);
+      showAlert({
+        severity: 'success',
+        title: 'Imagen guardada',
+        message: 'La imagen ya está disponible desde la base de datos.',
+      });
+    } catch (uploadError) {
+      const message =
+        uploadError instanceof TypeError
+          ? 'No pudimos conectar con el servidor. Intentá nuevamente.'
+          : uploadError instanceof Error
+            ? uploadError.message
+            : 'No se pudo subir la imagen al servidor.';
+      setImageUploadError(message);
+      showAlert({
+        severity: 'error',
+        title: 'No se pudo guardar la imagen',
+        message,
+      });
+    } finally {
+      setIsUploadingImage(false);
+    }
+  }
+
   function handleSubmit(event) {
     event.preventDefault();
 
-    if (imageFile) {
-      setValidationError(
-        'La imagen seleccionada solo tiene vista previa y no se envía. Usá una URL de imagen o quitá el archivo; el backend necesita un endpoint de carga y almacenamiento persistente.'
-      );
+    if (isUploadingImage) {
+      setValidationError('Esperá a que termine de subir la imagen.');
+      showAlert({
+        severity: 'warning',
+        title: 'Imagen en proceso',
+        message: 'Esperá a que termine de guardarse antes de continuar.',
+      });
       return;
     }
 
@@ -96,6 +161,11 @@ function ProductForm({
 
     if (nextValidationError) {
       setValidationError(nextValidationError);
+      showAlert({
+        severity: 'warning',
+        title: 'Revisá los datos del producto',
+        message: nextValidationError,
+      });
       return;
     }
 
@@ -103,7 +173,7 @@ function ProductForm({
     onSubmit(product);
   }
 
-  const feedbackMessage = validationError || error;
+  const feedbackMessage = validationError || imageUploadError || error;
   const isEditing = mode === 'edit';
 
   return (
@@ -211,13 +281,13 @@ function ProductForm({
       <Separator className="product-form-divider" />
       <ProductImageUpload
         imageUrl={values.imagenUrl}
-        file={imageFile}
-        onFileChange={(file) => {
-          setImageFile(file);
-          setValidationError('');
+        onUpload={handleImageUpload}
+        onImageUrlClear={() => {
+          handleChange('imagenUrl', '');
+          setImageUploadError('');
         }}
-        onImageUrlClear={() => handleChange('imagenUrl', '')}
-        disabled={isSubmitting}
+        disabled={isSubmitting || isUploadingImage}
+        isUploading={isUploadingImage}
       />
       <TextField
         className="form-field"
@@ -226,6 +296,7 @@ function ProductForm({
         onChange={(value) => {
           handleChange('imagenUrl', value);
           setValidationError('');
+          setImageUploadError('');
         }}
         isDisabled={isSubmitting}
         variant="secondary"
@@ -280,10 +351,11 @@ function ProductForm({
         </p>
       )}
       <Button
-        className="btn-primary product-form-submit"
+        className="btn-primary product-form-submit button-with-icon"
         type="submit"
-        isDisabled={isSubmitting}
+        isDisabled={isSubmitting || isUploadingImage}
       >
+        {isEditing ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
         {isSubmitting ? submittingLabel : submitLabel}
       </Button>
     </form>

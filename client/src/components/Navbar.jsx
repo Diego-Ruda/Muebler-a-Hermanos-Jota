@@ -3,11 +3,14 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRightFromSquare,
   ArrowRightToSquare,
+  Bars,
   Envelope,
+  Gear,
   House,
   LayoutList,
   Person,
   ShoppingCart,
+  Xmark,
 } from '@gravity-ui/icons';
 import { Button } from '@heroui/react';
 import { useAuth } from '../auth/AuthContext';
@@ -109,6 +112,7 @@ function Navbar({ cartCount = 0, onCartClick }) {
                 setIsMenuOpen(false);
               }}
             >
+              <Gear aria-hidden="true" />
               {adminLink.label}
             </Button>
           )}
@@ -121,9 +125,11 @@ function Navbar({ cartCount = 0, onCartClick }) {
           aria-controls="site-nav"
           onClick={() => setIsMenuOpen((open) => !open)}
         >
-          <span />
-          <span />
-          <span />
+          {isMenuOpen ? (
+            <Xmark aria-hidden="true" />
+          ) : (
+            <Bars aria-hidden="true" />
+          )}
         </button>
         <div
           className={`header-actions${
@@ -179,6 +185,7 @@ function Navbar({ cartCount = 0, onCartClick }) {
                     setIsMenuOpen(false);
                   }}
                 >
+                  <Gear aria-hidden="true" />
                   {adminLink.label}
                 </Button>
               )}

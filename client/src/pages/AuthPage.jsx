@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowRightToSquare, Lock, PersonPlus } from '@gravity-ui/icons';
 import {
   Button,
   Card,
@@ -291,11 +292,17 @@ function AuthPage() {
             <Tabs.ListContainer>
               <Tabs.List aria-label="Opciones de cuenta">
                 <Tabs.Tab id="login">
-                  Iniciar sesión
+                  <span className="button-with-icon">
+                    <Lock aria-hidden="true" />
+                    Iniciar sesión
+                  </span>
                   <Tabs.Indicator />
                 </Tabs.Tab>
                 <Tabs.Tab id="register">
-                  Crear cuenta
+                  <span className="button-with-icon">
+                    <PersonPlus aria-hidden="true" />
+                    Crear cuenta
+                  </span>
                   <Tabs.Indicator />
                 </Tabs.Tab>
               </Tabs.List>
@@ -342,12 +349,13 @@ function AuthPage() {
                   </Checkbox.Content>
                 </Checkbox>
                 <Button
-                  className="auth-submit"
+                  className="auth-submit button-with-icon"
                   fullWidth
                   isDisabled={isSubmitting}
                   size="lg"
                   type="submit"
                 >
+                  <ArrowRightToSquare aria-hidden="true" />
                   {isSubmitting ? 'Ingresando…' : 'Iniciar sesión'}
                 </Button>
               </Form>
@@ -417,12 +425,13 @@ function AuthPage() {
                   </Checkbox.Content>
                 </Checkbox>
                 <Button
-                  className="auth-submit"
+                  className="auth-submit button-with-icon"
                   fullWidth
                   isDisabled={isSubmitting}
                   size="lg"
                   type="submit"
                 >
+                  <PersonPlus aria-hidden="true" />
                   {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
                 </Button>
               </Form>

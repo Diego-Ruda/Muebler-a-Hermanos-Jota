@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import { LayoutList } from '@gravity-ui/icons';
 import { useAuth } from '../auth/AuthContext';
 import {
@@ -12,7 +11,6 @@ import {
   Select,
   TextField,
 } from '@heroui/react';
-import FlashMessage from '../components/FlashMessage';
 import ProductList from '../components/ProductList';
 import StoreMap from '../components/StoreMap';
 import {
@@ -24,11 +22,8 @@ import {
 } from '../utils/catalogFilters';
 
 function CatalogPage({ products = [], loading, error, onAddToCart }) {
-  const location = useLocation();
   const { user } = useAuth();
   const welcomeName = user?.nombre?.trim().toLocaleUpperCase('es-AR');
-  const flashMessage = location.state?.flash;
-  const flashType = location.state?.flashType;
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('ninguno');
   const [maxPrice, setMaxPrice] = useState('');
@@ -68,7 +63,6 @@ function CatalogPage({ products = [], loading, error, onAddToCart }) {
       </section>
       <section className="destacados catalog-destacados">
         <div className="container">
-          <FlashMessage message={flashMessage} variant={flashType} />
           {loading && (
             <p className="producto-loading" role="status">
               Cargando productos…

@@ -11,6 +11,7 @@ import {
   Video,
 } from '@gravity-ui/icons';
 import { Button, Card, Chip } from '@heroui/react';
+import { useAlerts } from './components/AlertsProvider';
 import CartPanel from './components/CartPanel';
 import Footer from './components/Footer';
 import Navbar from './components/Navbar';
@@ -350,12 +351,22 @@ function HomePage({ products, loading, error, onAddToCart }) {
 }
 
 function App() {
+  const { showAlert } = useAlerts();
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const { products, loading, error, addProduct, updateProduct, removeProduct } =
     useProducts();
 
   function handleAddToCart(product) {
+    const alreadyInCart = cart.some(
+      (item) => item.producto._id === product._id
+    );
+    showAlert({
+      severity: 'success',
+      title: alreadyInCart ? 'Unidad agregada' : 'Producto agregado',
+      message: `${product.nombre}${alreadyInCart ? ' · sumamos otra unidad al carrito.' : ' ya está en el carrito.'}`,
+    });
+
     setCart((currentCart) => {
       const existingItem = currentCart.find(
         (item) => item.producto._id === product._id

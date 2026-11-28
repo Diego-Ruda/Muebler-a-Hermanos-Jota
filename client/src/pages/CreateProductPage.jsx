@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card } from '@heroui/react';
 import ProductForm from '../components/ProductForm';
+import { useAlerts } from '../components/AlertsProvider';
 import { PRODUCTS_API_URL, getAuthHeaders } from '../config/api';
 import { useAuth } from '../auth/AuthContext';
 
 function CreateProductPage({ onProductCreated }) {
   const { token } = useAuth();
+  const { showAlert } = useAlerts();
   const navigate = useNavigate();
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -33,15 +35,23 @@ function CreateProductPage({ onProductCreated }) {
       }
 
       onProductCreated?.(createdProduct);
-      navigate('/productos', {
-        state: { flash: 'Producto creado correctamente.' },
+      showAlert({
+        severity: 'success',
+        title: 'Producto creado',
+        message: `“${createdProduct.nombre}” ya está en el catálogo.`,
       });
+      navigate('/productos');
     } catch (submitError) {
-      setError(
+      const message =
         submitError instanceof Error
           ? submitError.message
-          : 'No se pudo crear el producto.'
-      );
+          : 'No se pudo crear el producto.';
+      setError(message);
+      showAlert({
+        severity: 'error',
+        title: 'No se pudo crear el producto',
+        message,
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -62,6 +72,7 @@ function CreateProductPage({ onProductCreated }) {
             <ProductForm
               mode="create"
               onSubmit={handleSubmit}
+              token={token}
               isSubmitting={isSubmitting}
               error={error}
               submitLabel="Crear producto"

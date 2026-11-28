@@ -1,8 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ShoppingCart } from '@gravity-ui/icons';
-import FlashMessage from './FlashMessage';
-import { PRODUCTS_API_URL, getAuthHeaders } from '../config/api';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Pencil,
+  ShoppingCart,
+  TrashBin,
+  Xmark,
+} from '@gravity-ui/icons';
+import { useAlerts } from './AlertsProvider';
+import {
+  PRODUCTS_API_URL,
+  getAuthHeaders,
+  resolveImageUrl,
+} from '../config/api';
 import { useAuth } from '../auth/AuthContext';
 
 const currencyFormatter = new Intl.NumberFormat('es-AR', {
@@ -13,11 +23,9 @@ const currencyFormatter = new Intl.NumberFormat('es-AR', {
 
 function ProductDetail({ onAddToCart, onProductDeleted }) {
   const { isAdmin, token } = useAuth();
+  const { showAlert } = useAlerts();
   const { id } = useParams();
-  const location = useLocation();
   const navigate = useNavigate();
-  const flashMessage = location.state?.flash;
-  const flashType = location.state?.flashType;
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -103,20 +111,25 @@ function ProductDetail({ onAddToCart, onProductDeleted }) {
       }
 
       onProductDeleted?.(product._id);
-      navigate('/productos', {
-        state: {
-          flash: 'Producto eliminado correctamente.',
-          flashType: 'delete',
-        },
+      showAlert({
+        severity: 'success',
+        title: 'Producto eliminado',
+        message: `“${product.nombre}” se quitó del catálogo.`,
       });
+      navigate('/productos');
     } catch (deleteFailure) {
-      setDeleteError(
+      const message =
         deleteFailure instanceof TypeError
           ? 'No pudimos conectar con el servidor. Intentá nuevamente.'
           : deleteFailure instanceof Error
             ? deleteFailure.message
-            : 'No pudimos eliminar el producto. Intentá nuevamente.'
-      );
+            : 'No pudimos eliminar el producto. Intentá nuevamente.';
+      setDeleteError(message);
+      showAlert({
+        severity: 'error',
+        title: 'No se pudo eliminar el producto',
+        message,
+      });
       setIsDeleting(false);
     }
   }
@@ -127,7 +140,8 @@ function ProductDetail({ onAddToCart, onProductDeleted }) {
         <p className="producto-loading" role="status">
           Cargando producto…
         </p>
-        <Link to="/productos" className="product-link">
+        <Link to="/productos" className="product-link button-with-icon">
+          <ArrowLeft aria-hidden="true" />
           Volver al catálogo
         </Link>
       </section>
@@ -140,7 +154,8 @@ function ProductDetail({ onAddToCart, onProductDeleted }) {
         <p className="producto-loading" role="alert">
           No pudimos cargar el producto: {error}
         </p>
-        <Link to="/productos" className="product-link">
+        <Link to="/productos" className="product-link button-with-icon">
+          <ArrowLeft aria-hidden="true" />
           Volver al catálogo
         </Link>
       </section>
@@ -153,7 +168,8 @@ function ProductDetail({ onAddToCart, onProductDeleted }) {
         <p className="producto-loading" role="status">
           Producto no encontrado.
         </p>
-        <Link to="/productos" className="product-link">
+        <Link to="/productos" className="product-link button-with-icon">
+          <ArrowLeft aria-hidden="true" />
           Volver al catálogo
         </Link>
       </section>
@@ -167,7 +183,7 @@ function ProductDetail({ onAddToCart, onProductDeleted }) {
           <div className="product-image-link producto-detalle-imagen-link">
             <img
               className="producto-detalle-imagen"
-              src={product.imagenUrl}
+              src={resolveImageUrl(product.imagenUrl)}
               alt={product.nombre}
             />
           </div>
@@ -181,10 +197,10 @@ function ProductDetail({ onAddToCart, onProductDeleted }) {
           </div>
         )}
         <div className="producto-detalle-info">
-          <Link to="/productos" className="product-link">
+          <Link to="/productos" className="product-link button-with-icon">
+            <ArrowLeft aria-hidden="true" />
             Volver al catálogo
           </Link>
-          <FlashMessage message={flashMessage} variant={flashType} />
           <h1>{product.nombre}</h1>
           <p className="producto-detalle-precio">
             {currencyFormatter.format(product.precio)}
@@ -219,6 +235,7 @@ function ProductDetail({ onAddToCart, onProductDeleted }) {
                   className="btn-secondary editar-producto"
                   to={`/admin/editar-producto/${product._id}`}
                 >
+                  <Pencil aria-hidden="true" />
                   Editar producto
                 </Link>
                 <button
@@ -230,6 +247,7 @@ function ProductDetail({ onAddToCart, onProductDeleted }) {
                     setIsConfirmingDelete(true);
                   }}
                 >
+                  <TrashBin aria-hidden="true" />
                   Eliminar producto
                 </button>
               </>
@@ -248,19 +266,21 @@ function ProductDetail({ onAddToCart, onProductDeleted }) {
               </p>
               <div className="confirm-delete-actions">
                 <button
-                  className="btn-secondary"
+                  className="btn-secondary button-with-icon"
                   type="button"
                   disabled={isDeleting}
                   onClick={() => setIsConfirmingDelete(false)}
                 >
+                  <Xmark aria-hidden="true" />
                   Cancelar
                 </button>
                 <button
-                  className="btn-primary"
+                  className="btn-primary button-with-icon"
                   type="button"
                   disabled={isDeleting}
                   onClick={handleDelete}
                 >
+                  <TrashBin aria-hidden="true" />
                   {isDeleting ? 'Eliminando…' : 'Sí, eliminar'}
                 </button>
               </div>

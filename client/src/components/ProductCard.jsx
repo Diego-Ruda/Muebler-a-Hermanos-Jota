@@ -1,6 +1,7 @@
 import { ShoppingCart } from '@gravity-ui/icons';
 import { Button, Card } from '@heroui/react';
 import { Link } from 'react-router-dom';
+import { resolveImageUrl } from '../config/api';
 
 const currencyFormatter = new Intl.NumberFormat('es-AR', {
   style: 'currency',
@@ -23,7 +24,7 @@ function ProductCard({ product, onAddToCart, badge }) {
         aria-hidden="true"
       >
         <img
-          src={product.imagenUrl}
+          src={resolveImageUrl(product.imagenUrl)}
           alt={product.nombre}
           className="product-image"
           loading="lazy"

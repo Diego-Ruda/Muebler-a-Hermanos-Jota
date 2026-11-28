@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Card } from '@heroui/react';
 import ProductForm from '../components/ProductForm';
 import { PRODUCTS_API_URL, getAuthHeaders } from '../config/api';
 import { useAuth } from '../auth/AuthContext';
@@ -56,15 +57,18 @@ function CreateProductPage({ onProductCreated }) {
         </p>
       </section>
       <section className="container">
-        <div className="form-card">
-          <ProductForm
-            onSubmit={handleSubmit}
-            isSubmitting={isSubmitting}
-            error={error}
-            submitLabel="Crear producto"
-            submittingLabel="Guardando…"
-          />
-        </div>
+        <Card className="product-form-card">
+          <Card.Content className="product-form-card-content">
+            <ProductForm
+              mode="create"
+              onSubmit={handleSubmit}
+              isSubmitting={isSubmitting}
+              error={error}
+              submitLabel="Crear producto"
+              submittingLabel="Guardando…"
+            />
+          </Card.Content>
+        </Card>
       </section>
     </main>
   );

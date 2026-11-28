@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Card } from '@heroui/react';
 import ProductForm from '../components/ProductForm';
 import { PRODUCTS_API_URL, getAuthHeaders } from '../config/api';
 import { useAuth } from '../auth/AuthContext';
@@ -157,20 +158,23 @@ function EditProductPage({ onProductUpdated }) {
         </p>
       </section>
       <section className="container">
-        <div className="form-card">
-          <ProductForm
-            key={product._id}
-            initialProduct={product}
-            onSubmit={handleSubmit}
-            isSubmitting={isSubmitting}
-            error={submitError}
-            submitLabel="Guardar cambios"
-            submittingLabel="Actualizando…"
-          />
-          <Link to={`/productos/${id}`} className="product-link">
-            Volver al detalle
-          </Link>
-        </div>
+        <Card className="product-form-card">
+          <Card.Content className="product-form-card-content">
+            <ProductForm
+              key={product._id}
+              mode="edit"
+              initialProduct={product}
+              onSubmit={handleSubmit}
+              isSubmitting={isSubmitting}
+              error={submitError}
+              submitLabel="Guardar cambios"
+              submittingLabel="Actualizando…"
+            />
+            <Link to={`/productos/${id}`} className="product-link">
+              Volver al detalle
+            </Link>
+          </Card.Content>
+        </Card>
       </section>
     </main>
   );

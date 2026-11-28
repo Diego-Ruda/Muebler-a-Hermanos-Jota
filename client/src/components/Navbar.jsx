@@ -23,7 +23,7 @@ const navLinks = [
 
 const adminLink = {
   to: '/admin/crear-producto',
-  label: 'PANEL DE ADMINISTRACIÓN',
+  label: 'PANEL ADMIN',
 };
 
 function Navbar({ cartCount = 0, onCartClick }) {
@@ -94,6 +94,24 @@ function Navbar({ cartCount = 0, onCartClick }) {
 
             return items;
           })}
+          {isAdmin && (
+            <Button
+              className={`nav-button account-nav-button mobile-admin-nav-button${
+                location.pathname.startsWith(adminLink.to)
+                  ? ' nav-button--active'
+                  : ''
+              }`}
+              variant={
+                location.pathname.startsWith(adminLink.to) ? 'primary' : 'ghost'
+              }
+              onPress={() => {
+                navigate(adminLink.to);
+                setIsMenuOpen(false);
+              }}
+            >
+              {adminLink.label}
+            </Button>
+          )}
         </nav>
         <button
           className="menu-toggle"
@@ -107,7 +125,11 @@ function Navbar({ cartCount = 0, onCartClick }) {
           <span />
           <span />
         </button>
-        <div className="header-actions">
+        <div
+          className={`header-actions${
+            !isLoading && !isAuthenticated ? ' header-actions--guest' : ''
+          }`}
+        >
           {authError && (
             <span className="auth-error" role="alert">
               {authError}
@@ -129,24 +151,36 @@ function Navbar({ cartCount = 0, onCartClick }) {
                 <ArrowRightToSquare aria-hidden="true" />
                 INICIAR SESIÓN
               </Button>
-              <span className="auth-separator" aria-hidden="true">
+              <span
+                className="auth-separator guest-auth-separator"
+                aria-hidden="true"
+              >
                 |
               </span>
-              {cartButton('cart-button-header')}
+              {cartButton('cart-button-header guest-cart-button')}
             </>
           )}
           {!isLoading && isAuthenticated && (
             <>
               {isAdmin && (
-                <NavLink
-                  to={adminLink.to}
-                  className={({ isActive }) =>
-                    `nav-link admin-link${isActive ? ' active' : ''}`
+                <Button
+                  className={`nav-button account-nav-button admin-actions-button${
+                    location.pathname.startsWith(adminLink.to)
+                      ? ' nav-button--active'
+                      : ''
+                  }`}
+                  variant={
+                    location.pathname.startsWith(adminLink.to)
+                      ? 'primary'
+                      : 'ghost'
                   }
-                  onClick={() => setIsMenuOpen(false)}
+                  onPress={() => {
+                    navigate(adminLink.to);
+                    setIsMenuOpen(false);
+                  }}
                 >
                   {adminLink.label}
-                </NavLink>
+                </Button>
               )}
               <Button
                 className={`nav-button account-nav-button profile-nav-button${

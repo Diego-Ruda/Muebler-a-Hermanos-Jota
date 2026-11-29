@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Gear, PencilToSquare } from '@gravity-ui/icons';
+import { Card } from '@heroui/react';
 import ProductForm from '../components/ProductForm';
-import { PRODUCTS_API_URL, getAuthHeaders } from '../config/api';
-import { useAuth } from '../auth/AuthContext';
+import { useAlerts } from '../components/AlertsProvider';
+import { useAuthFetch } from '../hooks/useAuthFetch';
+import { PRODUCTS_API_URL } from '../config/api';
 
 function EditProductPage({ onProductUpdated }) {
-  const { token } = useAuth();
+  const authFetch = useAuthFetch();
+  const { showAlert } = useAlerts();
   const { id } = useParams();
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
@@ -72,34 +76,33 @@ function EditProductPage({ onProductUpdated }) {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(`${PRODUCTS_API_URL}/${id}`, {
+      const data = await authFetch(`${PRODUCTS_API_URL}/${id}`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeaders(token),
-        },
         body: JSON.stringify(updatedProduct),
       });
-      const data = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        throw new Error(
-          data?.mensaje ||
-            data?.errores?.join(' ') ||
-            'No se pudo actualizar el producto.'
-        );
-      }
 
       onProductUpdated?.(data);
-      navigate(`/productos/${id}`, {
-        state: { flash: 'Producto actualizado correctamente.' },
+      showAlert({
+        severity: 'success',
+        title: 'Producto actualizado',
+        message: `Los cambios de “${data.nombre ?? product?.nombre ?? ''}” ya están guardados.`,
       });
+      navigate(`/productos/${id}`);
     } catch (error) {
-      setSubmitError(
+      if (error.authHandled) {
+        return;
+      }
+
+      const message =
         error instanceof Error
           ? error.message
-          : 'No se pudo actualizar el producto.'
-      );
+          : 'No se pudo actualizar el producto.';
+      setSubmitError(message);
+      showAlert({
+        severity: 'error',
+        title: 'No se pudo actualizar el producto',
+        message,
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -124,7 +127,8 @@ function EditProductPage({ onProductUpdated }) {
           <p className="producto-loading" role="alert">
             No pudimos cargar el producto: {loadError}
           </p>
-          <Link to="/productos" className="product-link">
+          <Link to="/productos" className="product-link button-with-icon">
+            <ArrowLeft aria-hidden="true" />
             Volver al catálogo
           </Link>
         </section>
@@ -139,7 +143,8 @@ function EditProductPage({ onProductUpdated }) {
           <p className="producto-loading" role="status">
             Producto no encontrado.
           </p>
-          <Link to="/productos" className="product-link">
+          <Link to="/productos" className="product-link button-with-icon">
+            <ArrowLeft aria-hidden="true" />
             Volver al catálogo
           </Link>
         </section>
@@ -150,27 +155,43 @@ function EditProductPage({ onProductUpdated }) {
   return (
     <main>
       <section className="page-hero container">
-        <span className="section-tag">ADMINISTRACIÓN</span>
-        <h1>EDITAR PRODUCTO</h1>
+        <span className="section-tag">
+          <Gear aria-hidden="true" />
+          ADMINISTRACIÓN
+        </span>
+        <h1 className="admin-title">
+          <PencilToSquare
+            className="section-heading-icon section-heading-icon--title"
+            aria-hidden="true"
+          />
+          EDITAR PRODUCTO
+        </h1>
         <p className="section-description">
           Actualizá los datos de la pieza seleccionada.
         </p>
       </section>
       <section className="container">
-        <div className="form-card">
-          <ProductForm
-            key={product._id}
-            initialProduct={product}
-            onSubmit={handleSubmit}
-            isSubmitting={isSubmitting}
-            error={submitError}
-            submitLabel="Guardar cambios"
-            submittingLabel="Actualizando…"
-          />
-          <Link to={`/productos/${id}`} className="product-link">
-            Volver al detalle
-          </Link>
-        </div>
+        <Card className="product-form-card">
+          <Card.Content className="product-form-card-content">
+            <ProductForm
+              key={product._id}
+              mode="edit"
+              initialProduct={product}
+              onSubmit={handleSubmit}
+              isSubmitting={isSubmitting}
+              error={submitError}
+              submitLabel="Guardar cambios"
+              submittingLabel="Actualizando…"
+            />
+            <Link
+              to={`/productos/${id}`}
+              className="product-link button-with-icon"
+            >
+              <ArrowLeft aria-hidden="true" />
+              Volver al detalle
+            </Link>
+          </Card.Content>
+        </Card>
       </section>
     </main>
   );

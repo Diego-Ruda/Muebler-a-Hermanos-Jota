@@ -1,47 +1,76 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import {
+  ArrowRightFromSquare,
+  ArrowRightToSquare,
+  Bars,
+  Envelope,
+  Gear,
+  House,
+  LayoutList,
+  Person,
+  ShoppingCart,
+  Xmark,
+} from '@gravity-ui/icons';
+import { Button } from '@heroui/react';
 import { useAuth } from '../auth/AuthContext';
-import { useCart } from '../cart/CartContext';
 
 const logo = '/img/logo.svg';
 
 const navLinks = [
-  { to: '/', label: 'INICIO', end: true },
-  { to: '/productos', label: 'CATÁLOGO' },
-  { to: '/contacto', label: 'CONTACTO' },
+  { to: '/', label: 'INICIO', end: true, Icon: House },
+  { to: '/productos', label: 'CATÁLOGO', Icon: LayoutList },
+  { to: '/contacto', label: 'CONTACTO', Icon: Envelope },
 ];
 
 const adminLink = {
   to: '/admin/crear-producto',
-  label: 'PANEL DE ADMINISTRACIÓN',
+  label: 'PANEL ADMIN',
 };
 
-function Navbar({ onCartClick }) {
-  const { cartCount } = useCart();
+function Navbar({ cartCount = 0, onCartClick }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { authError, isAdmin, isAuthenticated, isLoading, logout } = useAuth();
+  const { isAdmin, isAuthenticated, isLoading, logout } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const isNavActive = ({ to, end }) =>
+    end ? location.pathname === to : location.pathname.startsWith(to);
+
+  const scrollIfSameRoute = (to) => {
+    if (location.pathname === to) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const goTo = (to) => {
+    navigate(to);
+    setIsMenuOpen(false);
+    scrollIfSameRoute(to);
+  };
 
   const cartButton = (extraClass = '') => (
-    <button
-      className={`btn-carrito${extraClass ? ` ${extraClass}` : ''}`}
-      type="button"
+    <Button
+      className={`nav-button cart-nav-button${extraClass ? ` ${extraClass}` : ''}`}
+      variant="ghost"
       aria-label={`Carrito, ${cartCount} productos`}
-      onClick={onCartClick}
+      onPress={onCartClick}
     >
-      <span className="cart-icon" aria-hidden="true">
-        &#128722;
-      </span>
-      <span className="cart-label">Carrito</span>
-      <span className="cart-count" hidden={cartCount === 0}>
-        {cartCount}
-      </span>
-    </button>
+      <ShoppingCart aria-hidden="true" />
+      <span className="cart-label">CARRITO</span>
+      {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
+    </Button>
   );
 
   return (
     <header className="header">
-      <div className="container header-content">
-        <NavLink to="/" className="logo" aria-label="Hermanos Jota, inicio">
+      <div className="header-content">
+        <NavLink
+          to="/"
+          className="logo"
+          aria-label="Hermanos Jota, inicio"
+          onClick={() => scrollIfSameRoute('/')}
+        >
           <img src={logo} alt="" className="logo-img" />
           <span className="logo-text">HERMANOS JOTA</span>
         </NavLink>
@@ -50,28 +79,52 @@ function Navbar({ onCartClick }) {
           id="site-nav"
           aria-label="Navegación principal"
         >
-          {navLinks.flatMap(({ to, label, end }, index) => [
-            index > 0 && (
-              <span
-                key={`nav-separator-${to}`}
-                className="nav-separator"
-                aria-hidden="true"
+          {navLinks.flatMap(({ to, label, end, Icon }, index) => {
+            const active = isNavActive({ to, end });
+            const items = [];
+
+            if (index > 0) {
+              items.push(
+                <span
+                  key={`nav-separator-${to}`}
+                  className="nav-separator"
+                  aria-hidden="true"
+                >
+                  |
+                </span>
+              );
+            }
+
+            items.push(
+              <Button
+                key={to}
+                className={`nav-button${active ? ' nav-button--active' : ''}`}
+                variant={active ? 'primary' : 'ghost'}
+                onPress={() => goTo(to)}
               >
-                |
-              </span>
-            ),
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                `nav-link${isActive ? ' active' : ''}`
+                <Icon aria-hidden="true" />
+                {label}
+              </Button>
+            );
+
+            return items;
+          })}
+          {isAdmin && (
+            <Button
+              className={`nav-button account-nav-button mobile-admin-nav-button${
+                location.pathname.startsWith(adminLink.to)
+                  ? ' nav-button--active'
+                  : ''
+              }`}
+              variant={
+                location.pathname.startsWith(adminLink.to) ? 'primary' : 'ghost'
               }
-              onClick={() => setIsMenuOpen(false)}
+              onPress={() => goTo(adminLink.to)}
             >
-              {label}
-            </NavLink>,
-          ])}
+              <Gear aria-hidden="true" />
+              {adminLink.label}
+            </Button>
+          )}
         </nav>
         <button
           className="menu-toggle"
@@ -81,70 +134,87 @@ function Navbar({ onCartClick }) {
           aria-controls="site-nav"
           onClick={() => setIsMenuOpen((open) => !open)}
         >
-          <span />
-          <span />
-          <span />
-        </button>
-        <div className="header-actions">
-          {authError && (
-            <span className="auth-error" role="alert">
-              {authError}
-            </span>
+          {isMenuOpen ? (
+            <Xmark aria-hidden="true" />
+          ) : (
+            <Bars aria-hidden="true" />
           )}
+        </button>
+        <div
+          className={`header-actions${
+            !isLoading && !isAuthenticated ? ' header-actions--guest' : ''
+          }`}
+        >
           {isLoading && cartButton()}
           {!isLoading && !isAuthenticated && (
             <>
-              <Link
-                to="/registro"
-                className="nav-link account-link"
-                onClick={() => setIsMenuOpen(false)}
+              <Button
+                className={`nav-button account-nav-button${
+                  location.pathname === '/login' ? ' nav-button--active' : ''
+                }`}
+                variant={location.pathname === '/login' ? 'primary' : 'ghost'}
+                onPress={() => goTo('/login')}
               >
-                REGISTRARME
-              </Link>
-              <span className="auth-separator" aria-hidden="true">
-                | o |
-              </span>
-              <Link
-                to="/login"
-                className="nav-link account-link"
-                onClick={() => setIsMenuOpen(false)}
-              >
+                <ArrowRightToSquare aria-hidden="true" />
                 INICIAR SESIÓN
-              </Link>
-              {cartButton('cart-button-header')}
+              </Button>
+              <span
+                className="auth-separator guest-auth-separator"
+                aria-hidden="true"
+              >
+                |
+              </span>
+              {cartButton('cart-button-header guest-cart-button')}
             </>
           )}
           {!isLoading && isAuthenticated && (
             <>
-              {cartButton()}
-              <Link
-                to="/perfil"
-                className="nav-link account-link"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                MI PERFIL
-              </Link>
               {isAdmin && (
-                <NavLink
-                  to={adminLink.to}
-                  className={({ isActive }) =>
-                    `nav-link admin-link${isActive ? ' active' : ''}`
+                <Button
+                  className={`nav-button account-nav-button admin-actions-button${
+                    location.pathname.startsWith(adminLink.to)
+                      ? ' nav-button--active'
+                      : ''
+                  }`}
+                  variant={
+                    location.pathname.startsWith(adminLink.to)
+                      ? 'primary'
+                      : 'ghost'
                   }
-                  onClick={() => setIsMenuOpen(false)}
+                  onPress={() => {
+                    navigate(adminLink.to);
+                    setIsMenuOpen(false);
+                  }}
                 >
+                  <Gear aria-hidden="true" />
                   {adminLink.label}
-                </NavLink>
+                </Button>
               )}
-              <button
-                className="nav-link account-button"
-                type="button"
-                onClick={() => {
+              <Button
+                className={`nav-button account-nav-button profile-nav-button${
+                  location.pathname === '/perfil' ? ' nav-button--active' : ''
+                }`}
+                variant={location.pathname === '/perfil' ? 'primary' : 'ghost'}
+                onPress={() => goTo('/perfil')}
+              >
+                <Person aria-hidden="true" />
+                MI PERFIL
+              </Button>
+              <Button
+                className="nav-button account-nav-button logout-nav-button"
+                variant="ghost"
+                onPress={() => {
                   logout();
                   setIsMenuOpen(false);
                 }}
               >
+                <ArrowRightFromSquare aria-hidden="true" />
                 CERRAR SESIÓN
-              </button>
+              </Button>
+              <span className="auth-separator" aria-hidden="true">
+                |
+              </span>
+              {cartButton('cart-button-header')}
             </>
           )}
         </div>

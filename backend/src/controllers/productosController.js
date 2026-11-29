@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { getProductImagesBucket } from '../config/imageStorage.js';
 import Product from '../models/Product.js';
 
 export async function getProductos(req, res) {
@@ -35,6 +36,8 @@ export async function crearProducto(req, res) {
   const {
     nombre,
     descripcion,
+    sku,
+    categoria,
     medidas,
     precio,
     stock,
@@ -48,6 +51,8 @@ export async function crearProducto(req, res) {
     const producto = await Product.create({
       nombre,
       descripcion,
+      sku,
+      categoria,
       medidas,
       precio,
       stock,
@@ -109,6 +114,60 @@ export async function actualizarProducto(req, res) {
 
     console.error('Error al actualizar el producto:', error.message);
     return res.status(500).json({ mensaje: 'Error al actualizar el producto' });
+  }
+}
+
+export function subirImagenProducto(req, res) {
+  if (!req.file) {
+    return res.status(400).json({ mensaje: 'No se recibió ninguna imagen.' });
+  }
+
+  const url = `/api/productos/imagenes/${req.file.id}`;
+
+  return res.status(201).json({
+    id: req.file.id,
+    url,
+    imagenUrl: url,
+    filename: req.file.filename,
+    contentType: req.file.contentType,
+  });
+}
+
+export async function obtenerImagenProducto(req, res) {
+  const { id } = req.params;
+
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(400).json({ mensaje: 'ID de imagen inválido' });
+  }
+
+  try {
+    const bucket = getProductImagesBucket();
+    const objectId = new mongoose.Types.ObjectId(id);
+    const file = await bucket.find({ _id: objectId }).next();
+
+    if (!file) {
+      return res.status(404).json({ mensaje: 'Imagen no encontrada' });
+    }
+
+    res.set('Content-Type', file.contentType || 'application/octet-stream');
+    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+
+    if (file.length) {
+      res.set('Content-Length', String(file.length));
+    }
+
+    const downloadStream = bucket.openDownloadStream(objectId);
+    downloadStream.on('error', (error) => {
+      if (!res.headersSent) {
+        res.status(500).json({ mensaje: 'Error al servir la imagen' });
+        return;
+      }
+      res.destroy(error);
+    });
+    downloadStream.pipe(res);
+  } catch (error) {
+    console.error('Error al obtener la imagen:', error.message);
+    return res.status(500).json({ mensaje: 'Error al obtener la imagen' });
   }
 }
 

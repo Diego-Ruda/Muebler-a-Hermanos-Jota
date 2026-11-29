@@ -1,5 +1,7 @@
+import { ShoppingCart } from '@gravity-ui/icons';
 import { Button, Card } from '@heroui/react';
 import { Link } from 'react-router-dom';
+import { resolveImageUrl } from '../config/api';
 
 const currencyFormatter = new Intl.NumberFormat('es-AR', {
   style: 'currency',
@@ -7,13 +9,14 @@ const currencyFormatter = new Intl.NumberFormat('es-AR', {
   maximumFractionDigits: 0,
 });
 
-function ProductCard({ product, onAddToCart }) {
+function ProductCard({ product, onAddToCart, badge }) {
   const productPath = `/productos/${product._id}`;
   const stock = product.stock ?? 0;
   const isOutOfStock = stock <= 0;
 
   return (
     <Card className="product-card h-full w-full">
+      {badge && <span className="product-badge">{badge}</span>}
       <Link
         to={productPath}
         className="product-image-link"
@@ -21,7 +24,7 @@ function ProductCard({ product, onAddToCart }) {
         aria-hidden="true"
       >
         <img
-          src={product.imagenUrl}
+          src={resolveImageUrl(product.imagenUrl)}
           alt={product.nombre}
           className="product-image"
           loading="lazy"
@@ -57,6 +60,7 @@ function ProductCard({ product, onAddToCart }) {
           isDisabled={isOutOfStock}
           onPress={() => onAddToCart?.(product)}
         >
+          <ShoppingCart aria-hidden="true" />
           {isOutOfStock ? 'Agotado' : 'Añadir'}
         </Button>
       </Card.Footer>

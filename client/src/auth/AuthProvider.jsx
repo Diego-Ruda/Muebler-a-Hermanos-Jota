@@ -69,6 +69,8 @@ export function AuthProvider({ children }) {
     Boolean(window.localStorage.getItem(AUTH_TOKEN_KEY))
   );
   const [authError, setAuthError] = useState('');
+  const [justLoggedOut, setJustLoggedOut] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(false);
   const validationIdRef = useRef(0);
 
   useEffect(() => {
@@ -115,23 +117,22 @@ export function AuthProvider({ children }) {
           return;
         }
 
+        setUser(null);
+
         if (error.status === 401 || error.name === 'InvalidSessionError') {
           window.localStorage.removeItem(AUTH_TOKEN_KEY);
           window.localStorage.removeItem(AUTH_USER_KEY);
           setToken(null);
+          setSessionExpired(true);
+          setAuthError('');
         } else {
           window.localStorage.removeItem(AUTH_USER_KEY);
-        }
-
-        setUser(null);
-
-        if (error instanceof TypeError) {
-          setAuthError('No pudimos validar tu sesión con el servidor.');
-        } else {
           setAuthError(
-            error instanceof Error
-              ? error.message
-              : 'No se pudo validar la sesión.'
+            error instanceof TypeError
+              ? 'No pudimos validar tu sesión con el servidor.'
+              : error instanceof Error
+                ? error.message
+                : 'No se pudo validar la sesión.'
           );
         }
       } finally {
@@ -175,6 +176,8 @@ export function AuthProvider({ children }) {
     setToken(data.token);
     setUser(authenticatedUser);
     setAuthError('');
+    setJustLoggedOut(false);
+    setSessionExpired(false);
     setIsLoading(false);
 
     return authenticatedUser;
@@ -197,7 +200,26 @@ export function AuthProvider({ children }) {
     setToken(null);
     setUser(null);
     setAuthError('');
+    setJustLoggedOut(true);
+    setSessionExpired(false);
     setIsLoading(false);
+  }, []);
+
+  const markSessionExpired = useCallback(() => {
+    validationIdRef.current += 1;
+    window.localStorage.removeItem(AUTH_TOKEN_KEY);
+    window.localStorage.removeItem(AUTH_USER_KEY);
+    setToken(null);
+    setUser(null);
+    setAuthError('');
+    setJustLoggedOut(false);
+    setSessionExpired(true);
+    setIsLoading(false);
+  }, []);
+
+  const clearAuthNotice = useCallback(() => {
+    setAuthError('');
+    setJustLoggedOut(false);
   }, []);
 
   const value = useMemo(
@@ -210,11 +232,27 @@ export function AuthProvider({ children }) {
       isAuthenticated: !isLoading && Boolean(token && user),
       isAdmin: !isLoading && user?.role === ROLES.ADMIN,
       isUser: !isLoading && user?.role === ROLES.USER,
+      justLoggedOut,
+      sessionExpired,
+      clearAuthNotice,
+      markSessionExpired,
       login,
       register,
       logout,
     }),
-    [authError, isLoading, login, logout, register, token, user]
+    [
+      authError,
+      clearAuthNotice,
+      isLoading,
+      justLoggedOut,
+      login,
+      logout,
+      markSessionExpired,
+      register,
+      sessionExpired,
+      token,
+      user,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

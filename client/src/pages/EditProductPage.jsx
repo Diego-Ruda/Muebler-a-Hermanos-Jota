@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft } from '@gravity-ui/icons';
+import { ArrowLeft, Gear, PencilToSquare } from '@gravity-ui/icons';
 import { Card } from '@heroui/react';
 import ProductForm from '../components/ProductForm';
 import { useAlerts } from '../components/AlertsProvider';
-import { PRODUCTS_API_URL, getAuthHeaders } from '../config/api';
-import { useAuth } from '../auth/AuthContext';
+import { useAuthFetch } from '../hooks/useAuthFetch';
+import { PRODUCTS_API_URL } from '../config/api';
 
 function EditProductPage({ onProductUpdated }) {
-  const { token } = useAuth();
+  const authFetch = useAuthFetch();
   const { showAlert } = useAlerts();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -76,23 +76,10 @@ function EditProductPage({ onProductUpdated }) {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(`${PRODUCTS_API_URL}/${id}`, {
+      const data = await authFetch(`${PRODUCTS_API_URL}/${id}`, {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeaders(token),
-        },
         body: JSON.stringify(updatedProduct),
       });
-      const data = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        throw new Error(
-          data?.mensaje ||
-            data?.errores?.join(' ') ||
-            'No se pudo actualizar el producto.'
-        );
-      }
 
       onProductUpdated?.(data);
       showAlert({
@@ -102,6 +89,10 @@ function EditProductPage({ onProductUpdated }) {
       });
       navigate(`/productos/${id}`);
     } catch (error) {
+      if (error.authHandled) {
+        return;
+      }
+
       const message =
         error instanceof Error
           ? error.message
@@ -164,8 +155,17 @@ function EditProductPage({ onProductUpdated }) {
   return (
     <main>
       <section className="page-hero container">
-        <span className="section-tag">ADMINISTRACIÓN</span>
-        <h1>EDITAR PRODUCTO</h1>
+        <span className="section-tag">
+          <Gear aria-hidden="true" />
+          ADMINISTRACIÓN
+        </span>
+        <h1 className="admin-title">
+          <PencilToSquare
+            className="section-heading-icon section-heading-icon--title"
+            aria-hidden="true"
+          />
+          EDITAR PRODUCTO
+        </h1>
         <p className="section-description">
           Actualizá los datos de la pieza seleccionada.
         </p>
@@ -178,7 +178,6 @@ function EditProductPage({ onProductUpdated }) {
               mode="edit"
               initialProduct={product}
               onSubmit={handleSubmit}
-              token={token}
               isSubmitting={isSubmitting}
               error={submitError}
               submitLabel="Guardar cambios"

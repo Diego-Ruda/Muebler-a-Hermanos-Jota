@@ -21,9 +21,12 @@ const AUTO_HIDE_DURATION = {
 export function AlertsProvider({ children }) {
   const [alert, setAlert] = useState(null);
 
-  const showAlert = useCallback(({ severity = 'info', title, message }) => {
-    setAlert({ severity, title, message, id: Date.now() });
-  }, []);
+  const showAlert = useCallback(
+    ({ severity = 'info', title, message, persistent = false }) => {
+      setAlert({ severity, title, message, persistent, id: Date.now() });
+    },
+    []
+  );
 
   const hideAlert = useCallback(() => setAlert(null), []);
 
@@ -49,7 +52,11 @@ export function AlertsProvider({ children }) {
         key={alert?.id ?? 'closed'}
         open={Boolean(alert)}
         autoHideDuration={
-          alert ? (AUTO_HIDE_DURATION[alert.severity] ?? 6000) : undefined
+          alert
+            ? alert.persistent
+              ? null
+              : (AUTO_HIDE_DURATION[alert.severity] ?? 6000)
+            : undefined
         }
         onClose={handleClose}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}

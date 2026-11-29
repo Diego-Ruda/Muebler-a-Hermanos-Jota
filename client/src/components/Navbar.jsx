@@ -14,7 +14,6 @@ import {
 } from '@gravity-ui/icons';
 import { Button } from '@heroui/react';
 import { useAuth } from '../auth/AuthContext';
-import { useAlerts } from './AlertsProvider';
 
 const logo = '/img/logo.svg';
 
@@ -31,13 +30,24 @@ const adminLink = {
 
 function Navbar({ cartCount = 0, onCartClick }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { authError, isAdmin, isAuthenticated, isLoading, logout } = useAuth();
-  const { showAlert } = useAlerts();
+  const { isAdmin, isAuthenticated, isLoading, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
   const isNavActive = ({ to, end }) =>
     end ? location.pathname === to : location.pathname.startsWith(to);
+
+  const scrollIfSameRoute = (to) => {
+    if (location.pathname === to) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const goTo = (to) => {
+    navigate(to);
+    setIsMenuOpen(false);
+    scrollIfSameRoute(to);
+  };
 
   const cartButton = (extraClass = '') => (
     <Button
@@ -55,7 +65,12 @@ function Navbar({ cartCount = 0, onCartClick }) {
   return (
     <header className="header">
       <div className="header-content">
-        <NavLink to="/" className="logo" aria-label="Hermanos Jota, inicio">
+        <NavLink
+          to="/"
+          className="logo"
+          aria-label="Hermanos Jota, inicio"
+          onClick={() => scrollIfSameRoute('/')}
+        >
           <img src={logo} alt="" className="logo-img" />
           <span className="logo-text">HERMANOS JOTA</span>
         </NavLink>
@@ -85,10 +100,7 @@ function Navbar({ cartCount = 0, onCartClick }) {
                 key={to}
                 className={`nav-button${active ? ' nav-button--active' : ''}`}
                 variant={active ? 'primary' : 'ghost'}
-                onPress={() => {
-                  navigate(to);
-                  setIsMenuOpen(false);
-                }}
+                onPress={() => goTo(to)}
               >
                 <Icon aria-hidden="true" />
                 {label}
@@ -107,10 +119,7 @@ function Navbar({ cartCount = 0, onCartClick }) {
               variant={
                 location.pathname.startsWith(adminLink.to) ? 'primary' : 'ghost'
               }
-              onPress={() => {
-                navigate(adminLink.to);
-                setIsMenuOpen(false);
-              }}
+              onPress={() => goTo(adminLink.to)}
             >
               <Gear aria-hidden="true" />
               {adminLink.label}
@@ -136,11 +145,6 @@ function Navbar({ cartCount = 0, onCartClick }) {
             !isLoading && !isAuthenticated ? ' header-actions--guest' : ''
           }`}
         >
-          {authError && (
-            <span className="auth-error" role="alert">
-              {authError}
-            </span>
-          )}
           {isLoading && cartButton()}
           {!isLoading && !isAuthenticated && (
             <>
@@ -149,10 +153,7 @@ function Navbar({ cartCount = 0, onCartClick }) {
                   location.pathname === '/login' ? ' nav-button--active' : ''
                 }`}
                 variant={location.pathname === '/login' ? 'primary' : 'ghost'}
-                onPress={() => {
-                  navigate('/login');
-                  setIsMenuOpen(false);
-                }}
+                onPress={() => goTo('/login')}
               >
                 <ArrowRightToSquare aria-hidden="true" />
                 INICIAR SESIÓN
@@ -194,10 +195,7 @@ function Navbar({ cartCount = 0, onCartClick }) {
                   location.pathname === '/perfil' ? ' nav-button--active' : ''
                 }`}
                 variant={location.pathname === '/perfil' ? 'primary' : 'ghost'}
-                onPress={() => {
-                  navigate('/perfil');
-                  setIsMenuOpen(false);
-                }}
+                onPress={() => goTo('/perfil')}
               >
                 <Person aria-hidden="true" />
                 MI PERFIL
@@ -207,11 +205,6 @@ function Navbar({ cartCount = 0, onCartClick }) {
                 variant="ghost"
                 onPress={() => {
                   logout();
-                  showAlert({
-                    severity: 'success',
-                    title: 'Sesión cerrada',
-                    message: 'Cerraste sesión correctamente.',
-                  });
                   setIsMenuOpen(false);
                 }}
               >

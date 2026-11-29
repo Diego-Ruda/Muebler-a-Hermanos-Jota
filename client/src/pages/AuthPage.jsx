@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRightToSquare, Lock, PersonPlus } from '@gravity-ui/icons';
 import {
@@ -92,7 +92,7 @@ function validateRegistration({ nombre, email, password, confirmPassword }) {
 }
 
 function AuthPage() {
-  const { clearJustLoggedOut, justLoggedOut, login, register } = useAuth();
+  const { login, register } = useAuth();
   const { showAlert } = useAlerts();
   const location = useLocation();
   const navigate = useNavigate();
@@ -107,34 +107,7 @@ function AuthPage() {
   const [registerErrors, setRegisterErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const logoutAlertHandledRef = useRef(false);
   const selectedTab = location.pathname === '/registro' ? 'register' : 'login';
-
-  useEffect(() => {
-    if (logoutAlertHandledRef.current) {
-      return;
-    }
-
-    if (justLoggedOut) {
-      logoutAlertHandledRef.current = true;
-      clearJustLoggedOut();
-      return;
-    }
-
-    if (location.pathname === '/login' && location.state?.from) {
-      showAlert({
-        severity: 'info',
-        title: 'Iniciá sesión para continuar',
-        message: 'Necesitás una cuenta para acceder a esa sección.',
-      });
-    }
-  }, [
-    clearJustLoggedOut,
-    justLoggedOut,
-    location.pathname,
-    location.state,
-    showAlert,
-  ]);
 
   function handleLoginChange(name, value) {
     setLoginData((currentData) => ({ ...currentData, [name]: value }));

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Route, Routes, useNavigate } from 'react-router-dom';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import {
   CircleTree,
   Flame,
@@ -27,6 +27,16 @@ import EditProductPage from './pages/EditProductPage';
 import AuthPage from './pages/AuthPage';
 import ProfilePage from './pages/ProfilePage';
 import { useProducts } from './hooks/useProducts';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [pathname]);
+
+  return null;
+}
 
 const sustainabilityFeatures = [
   {
@@ -411,6 +421,7 @@ function App() {
 
   return (
     <div className="app-shell">
+      <ScrollToTop />
       <Navbar
         cartCount={cartCount}
         onCartClick={() => setCartOpen((open) => !open)}

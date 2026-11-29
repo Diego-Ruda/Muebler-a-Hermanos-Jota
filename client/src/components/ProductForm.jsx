@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Plus } from '@gravity-ui/icons';
+import { Box, Check, Pencil, Plus } from '@gravity-ui/icons';
 import {
   Button,
   Checkbox,
@@ -11,7 +11,8 @@ import {
 } from '@heroui/react';
 import ProductImageUpload from './ProductImageUpload';
 import { useAlerts } from './AlertsProvider';
-import { PRODUCT_IMAGES_API_URL, getAuthHeaders } from '../config/api';
+import { useAuthFetch } from '../hooks/useAuthFetch';
+import { PRODUCT_IMAGES_API_URL } from '../config/api';
 
 const EMPTY_PRODUCT = {
   nombre: '',
@@ -69,7 +70,6 @@ function ProductForm({
   mode = 'create',
   initialProduct = EMPTY_PRODUCT,
   onSubmit,
-  token,
   isSubmitting = false,
   error = '',
   successMessage = '',
@@ -77,6 +77,7 @@ function ProductForm({
   submittingLabel = 'Guardando…',
 }) {
   const { showAlert } = useAlerts();
+  const authFetch = useAuthFetch();
   const [values, setValues] = useState(() => getInitialValues(initialProduct));
   const [validationError, setValidationError] = useState('');
   const [isUploadingImage, setIsUploadingImage] = useState(false);
@@ -94,18 +95,10 @@ function ProductForm({
       const formData = new FormData();
       formData.append('imagen', file);
 
-      const response = await fetch(PRODUCT_IMAGES_API_URL, {
+      const data = await authFetch(PRODUCT_IMAGES_API_URL, {
         method: 'POST',
-        headers: getAuthHeaders(token),
         body: formData,
       });
-      const data = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        throw new Error(
-          data?.mensaje || `No se pudo subir la imagen (${response.status}).`
-        );
-      }
 
       const uploadedUrl = data?.url ?? data?.imagenUrl ?? '';
       handleChange('imagenUrl', uploadedUrl);
@@ -115,6 +108,10 @@ function ProductForm({
         message: 'La imagen ya está disponible desde la base de datos.',
       });
     } catch (uploadError) {
+      if (uploadError.authHandled) {
+        return;
+      }
+
       const message =
         uploadError instanceof TypeError
           ? 'No pudimos conectar con el servidor. Intentá nuevamente.'
@@ -183,7 +180,14 @@ function ProductForm({
       aria-busy={isSubmitting}
     >
       <header className="product-form-intro">
-        <h2>{isEditing ? 'Datos del producto' : 'Datos del nuevo producto'}</h2>
+        <h2 className="product-form-title">
+          {isEditing ? (
+            <Pencil aria-hidden="true" />
+          ) : (
+            <Box aria-hidden="true" />
+          )}
+          {isEditing ? 'Datos del producto' : 'Datos del nuevo producto'}
+        </h2>
         <p>
           {isEditing
             ? 'Revisá los valores cargados y guardá los cambios cuando termines.'

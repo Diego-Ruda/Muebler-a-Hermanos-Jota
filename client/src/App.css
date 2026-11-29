@@ -16,5 +16,17 @@ body {
 }
 
 .app-shell {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
+}
+
+.app-shell > header,
+.app-shell > footer {
+  flex-shrink: 0;
+}
+
+.app-shell > main,
+.app-shell > section {
+  flex: 1 0 auto;
 }

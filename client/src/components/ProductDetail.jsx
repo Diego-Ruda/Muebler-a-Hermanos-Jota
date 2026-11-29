@@ -8,11 +8,8 @@ import {
   Xmark,
 } from '@gravity-ui/icons';
 import { useAlerts } from './AlertsProvider';
-import {
-  PRODUCTS_API_URL,
-  getAuthHeaders,
-  resolveImageUrl,
-} from '../config/api';
+import { useAuthFetch } from '../hooks/useAuthFetch';
+import { PRODUCTS_API_URL, resolveImageUrl } from '../config/api';
 import { useAuth } from '../auth/AuthContext';
 
 const currencyFormatter = new Intl.NumberFormat('es-AR', {
@@ -22,7 +19,8 @@ const currencyFormatter = new Intl.NumberFormat('es-AR', {
 });
 
 function ProductDetail({ onAddToCart, onProductDeleted }) {
-  const { isAdmin, token } = useAuth();
+  const { isAdmin } = useAuth();
+  const authFetch = useAuthFetch();
   const { showAlert } = useAlerts();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -98,17 +96,9 @@ function ProductDetail({ onAddToCart, onProductDeleted }) {
     setIsDeleting(true);
 
     try {
-      const response = await fetch(`${PRODUCTS_API_URL}/${product._id}`, {
+      await authFetch(`${PRODUCTS_API_URL}/${product._id}`, {
         method: 'DELETE',
-        headers: getAuthHeaders(token),
       });
-      const data = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        throw new Error(
-          data?.mensaje || `Error al eliminar el producto: ${response.status}`
-        );
-      }
 
       onProductDeleted?.(product._id);
       showAlert({
@@ -118,6 +108,10 @@ function ProductDetail({ onAddToCart, onProductDeleted }) {
       });
       navigate('/productos');
     } catch (deleteFailure) {
+      if (deleteFailure.authHandled) {
+        return;
+      }
+
       const message =
         deleteFailure instanceof TypeError
           ? 'No pudimos conectar con el servidor. Intentá nuevamente.'

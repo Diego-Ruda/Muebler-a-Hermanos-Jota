@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   Check,
@@ -9,6 +10,7 @@ import {
   Xmark,
 } from '@gravity-ui/icons';
 import { useAlerts } from './AlertsProvider';
+import { useAuth } from '../auth/AuthContext';
 import { resolveImageUrl } from '../config/api';
 
 const PRINT_ICON_MARKUP =
@@ -93,6 +95,7 @@ function CartPanel({
   onCheckout,
 }) {
   const { showAlert } = useAlerts();
+  const { isAuthenticated } = useAuth();
   const [invoice, setInvoice] = useState(null);
   const cartTotal = items.reduce(
     (total, item) => total + item.producto.precio * item.cantidad,
@@ -105,6 +108,23 @@ function CartPanel({
   }
 
   function finishCheckout() {
+    if (!isAuthenticated) {
+      showAlert({
+        severity: 'warning',
+        title: 'Iniciá sesión para continuar',
+        message: (
+          <>
+            Necesitás iniciar sesión para finalizar la compra.{' '}
+            <Link to="/login" onClick={closePanel}>
+              Ir a iniciar sesión
+            </Link>
+          </>
+        ),
+        persistent: true,
+      });
+      return;
+    }
+
     const orderDate = new Date();
     const completedInvoice = {
       numero: `HJ-${orderDate.getTime()}`,

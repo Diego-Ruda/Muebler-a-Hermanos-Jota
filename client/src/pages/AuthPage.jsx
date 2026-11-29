@@ -1,6 +1,16 @@
 import { useState } from 'react';
-import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRightToSquare, Lock, PersonPlus } from '@gravity-ui/icons';
+import {
+  Link as RouterLink,
+  NavLink,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
+import {
+  ArrowLeft,
+  ArrowRightToSquare,
+  Lock,
+  PersonPlus,
+} from '@gravity-ui/icons';
 import {
   Button,
   Card,
@@ -10,7 +20,6 @@ import {
   Form,
   Input,
   Label,
-  Link,
   Separator,
   Tabs,
   TextField,
@@ -240,9 +249,14 @@ function AuthPage() {
               piezas exclusivas.
             </p>
           </div>
-          <Link className="auth-home-link" href="/">
+          <NavLink
+            className="auth-home-link button-with-icon"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            to="/"
+          >
+            <ArrowLeft aria-hidden="true" />
             Volver a la tienda
-          </Link>
+          </NavLink>
         </section>
 
         <Card.Content className="auth-content">

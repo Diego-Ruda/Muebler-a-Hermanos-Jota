@@ -1838,6 +1838,83 @@ a {
 }
 
 /* CONTACTO */
+.contact-panel {
+  height: auto;
+  min-height: 700px;
+  width: min(100%, 1040px);
+}
+
+.contact-panel .auth-editorial {
+  gap: 1.5rem;
+}
+
+.contact-info-list {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  margin-top: 1.5rem;
+}
+
+.contact-info-list li {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.contact-info-list svg {
+  color: #f3c7a4;
+  flex-shrink: 0;
+  height: 1.1rem;
+  margin-top: 0.15rem;
+  width: 1.1rem;
+}
+
+.contact-info-list span {
+  color: rgb(255 250 243 / 70%);
+  display: block;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.contact-info-list strong,
+.contact-info-list a {
+  color: #fffaf3;
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.contact-info-list a {
+  overflow-wrap: anywhere;
+  text-decoration-color: rgb(255 250 243 / 50%);
+}
+
+.contact-form {
+  gap: 1.2rem;
+}
+
+.contact-textarea {
+  height: 7.5rem;
+  min-height: 7.5rem;
+  resize: none;
+}
+
+@media (max-width: 760px) {
+  .contact-panel {
+    min-height: 0;
+  }
+
+  .contact-panel .auth-editorial {
+    height: auto;
+    min-height: 0;
+  }
+
+  .contact-panel .auth-content {
+    overflow: visible;
+  }
+}
+
 .page-hero {
   padding-top: 2.5rem;
 }

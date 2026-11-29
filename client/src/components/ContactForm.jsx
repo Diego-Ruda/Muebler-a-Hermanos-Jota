@@ -1,5 +1,14 @@
 import { useState } from 'react';
 import { PaperPlane } from '@gravity-ui/icons';
+import {
+  Button,
+  Description,
+  FieldError,
+  Input,
+  Label,
+  TextArea,
+  TextField,
+} from '@heroui/react';
 import { useAlerts } from './AlertsProvider';
 import { CONTACT_API_URL } from '../config/api';
 
@@ -32,14 +41,66 @@ function validateContact({ nombre, email, mensaje }) {
   return errors;
 }
 
+function ContactField({
+  autoComplete,
+  description,
+  error,
+  id,
+  label,
+  maxLength,
+  name,
+  onChange,
+  placeholder,
+  rows,
+  type = 'text',
+  value,
+}) {
+  return (
+    <TextField
+      className="auth-field"
+      fullWidth
+      isInvalid={Boolean(error)}
+      isRequired
+      maxLength={maxLength}
+      name={name}
+      onChange={(nextValue) => onChange(name, nextValue)}
+      type={type}
+      value={value}
+      variant="secondary"
+    >
+      <Label className="auth-label">{label}</Label>
+      {rows ? (
+        <TextArea
+          className="auth-input contact-textarea"
+          id={id}
+          placeholder={placeholder}
+          rows={rows}
+        />
+      ) : (
+        <Input
+          autoComplete={autoComplete}
+          className="auth-input"
+          id={id}
+          placeholder={placeholder}
+        />
+      )}
+      {description && (
+        <Description className="auth-field-description">
+          {description}
+        </Description>
+      )}
+      {error && <FieldError>{error}</FieldError>}
+    </TextField>
+  );
+}
+
 function ContactForm() {
   const { showAlert } = useAlerts();
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleChange(event) {
-    const { name, value } = event.target;
+  function handleChange(name, value) {
     setFormData((currentData) => ({ ...currentData, [name]: value }));
     setErrors((currentErrors) => ({ ...currentErrors, [name]: '' }));
   }
@@ -104,103 +165,52 @@ function ContactForm() {
   }
 
   return (
-    <div className="contact-layout">
-      <aside className="contact-card">
-        <h2>Hablemos de tu espacio</h2>
-        <p>Estamos para ayudarte a encontrar la pieza indicada.</p>
-        <ul className="contact-list">
-          <li>
-            <strong>Showroom</strong>
-            <br />
-            Av. San Juan 2847, CABA
-          </li>
-          <li>
-            <strong>Email</strong>
-            <br />
-            <a href="mailto:info@hermanosjota.com.ar">
-              info@hermanosjota.com.ar
-            </a>
-          </li>
-        </ul>
-      </aside>
-      <section className="form-card">
-        <h2>Contacto</h2>
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="form-field">
-            <label htmlFor="contact-name">Nombre</label>
-            <input
-              id="contact-name"
-              name="nombre"
-              type="text"
-              autoComplete="name"
-              maxLength={MAX_NOMBRE_LENGTH}
-              value={formData.nombre}
-              onChange={handleChange}
-              aria-invalid={Boolean(errors.nombre)}
-              aria-describedby={
-                errors.nombre ? 'contact-name-error' : undefined
-              }
-              required
-            />
-            {errors.nombre && (
-              <span className="error" id="contact-name-error">
-                {errors.nombre}
-              </span>
-            )}
-          </div>
-          <div className="form-field">
-            <label htmlFor="contact-email">Email</label>
-            <input
-              id="contact-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              value={formData.email}
-              onChange={handleChange}
-              aria-invalid={Boolean(errors.email)}
-              aria-describedby={
-                errors.email ? 'contact-email-error' : undefined
-              }
-              required
-            />
-            {errors.email && (
-              <span className="error" id="contact-email-error">
-                {errors.email}
-              </span>
-            )}
-          </div>
-          <div className="form-field">
-            <label htmlFor="contact-message">Mensaje</label>
-            <textarea
-              id="contact-message"
-              name="mensaje"
-              rows="5"
-              maxLength={MAX_MENSAJE_LENGTH}
-              value={formData.mensaje}
-              onChange={handleChange}
-              aria-invalid={Boolean(errors.mensaje)}
-              aria-describedby={
-                errors.mensaje ? 'contact-message-error' : undefined
-              }
-              required
-            />
-            {errors.mensaje && (
-              <span className="error" id="contact-message-error">
-                {errors.mensaje}
-              </span>
-            )}
-          </div>
-          <button
-            className="btn-primary button-with-icon"
-            type="submit"
-            disabled={isSubmitting}
-          >
-            <PaperPlane aria-hidden="true" />
-            {isSubmitting ? 'Enviando…' : 'Enviar mensaje'}
-          </button>
-        </form>
-      </section>
-    </div>
+    <form className="auth-form contact-form" onSubmit={handleSubmit} noValidate>
+      <ContactField
+        autoComplete="name"
+        error={errors.nombre}
+        id="contact-name"
+        label="Nombre"
+        maxLength={MAX_NOMBRE_LENGTH}
+        name="nombre"
+        onChange={handleChange}
+        placeholder="Tu nombre"
+        value={formData.nombre}
+      />
+      <ContactField
+        autoComplete="email"
+        error={errors.email}
+        id="contact-email"
+        label="Correo electrónico"
+        name="email"
+        onChange={handleChange}
+        placeholder="tu@email.com"
+        type="email"
+        value={formData.email}
+      />
+      <ContactField
+        description={`Máximo ${MAX_MENSAJE_LENGTH} caracteres.`}
+        error={errors.mensaje}
+        id="contact-message"
+        label="Mensaje"
+        maxLength={MAX_MENSAJE_LENGTH}
+        name="mensaje"
+        onChange={handleChange}
+        placeholder="Contanos qué necesitás..."
+        rows={5}
+        value={formData.mensaje}
+      />
+      <Button
+        className="auth-submit button-with-icon"
+        fullWidth
+        isDisabled={isSubmitting}
+        size="lg"
+        type="submit"
+      >
+        <PaperPlane aria-hidden="true" />
+        {isSubmitting ? 'Enviando…' : 'Enviar mensaje'}
+      </Button>
+    </form>
   );
 }
 

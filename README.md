@@ -12,7 +12,7 @@ Proyecto integrador fullstack que simula una tienda interactiva de muebles artes
 - **Integrante 4**: Juan Andres Tarragona — _GitHub: [@JuanTarra](https://github.com/JuanTarra)_
 - **Integrante 5**: Maxi Moncada — _GitHub: [@Maxidevv](https://github.com/Maxidevv)_
 
-> *_Sprint 5 y 6 — Trabajo colaborativo, gestión en Trello, issues resueltas (gestión, nuevas features, bugs, testing, refactorización y QA)._
+> *_Sprint 7 y 8 — Trabajo colaborativo, gestión en Trello, issues resueltas (gestión, nuevas features, bugs, testing, refactorización y QA)._
 
 ---
 

@@ -1,6 +1,6 @@
 # Mueblería Hermanos Jota — E-Commerce Fullstack
 
-Proyecto integrador fullstack que simula una tienda interactiva de muebles artesanales y sustentables. La aplicación está dividida en un **frontend SPA en React**, un **backend REST con Node.js + Express.js** y una **base de datos NoSQL en MongoDB** administrada mediante **Mongoose**. El equipo trabajó colaborativamente usando Trello e issues para la gestión ágil, junto con Prettier, Husky y commitlint para mantener la calidad y el orden del código.
+Proyecto integrador fullstack que simula una tienda interactiva de muebles artesanales y sustentables. La aplicación está dividida en un **frontend SPA en React**, un **backend REST con Node.js + Express.js** y una **base de datos NoSQL en MongoDB** administrada mediante **Mongoose**. El equipo trabajó colaborativamente usando Trello e issues para la gestión ágil, junto con Prettier, Husky y commitlint para mantener la calidad y el orden del código. La interfaz combina **HeroUI**, **Material UI** e **iconos de Gravity UI**, y las imágenes de productos se persisten en **GridFS** con **Multer**.
 
 ---
 
@@ -12,7 +12,7 @@ Proyecto integrador fullstack que simula una tienda interactiva de muebles artes
 - **Integrante 4**: Juan Andres Tarragona — _GitHub: [@JuanTarra](https://github.com/JuanTarra)_
 - **Integrante 5**: Maxi Moncada — _GitHub: [@Maxidevv](https://github.com/Maxidevv)_
 
-> *_Sprint 5 y 6 — Trabajo colaborativo, gestión en Trello, 19 issues resueltas (gestión, nuevas features, bugs, testing, refactorización y QA)._
+> *_Sprint 5 y 6 — Trabajo colaborativo, gestión en Trello, issues resueltas (gestión, nuevas features, bugs, testing, refactorización y QA)._
 
 ---
 
@@ -20,11 +20,11 @@ Proyecto integrador fullstack que simula una tienda interactiva de muebles artes
 
 👉 **[Ver Hermanos Jota en vivo](https://muebler-a-hermanos-jota-phi.vercel.app/)**
 
-| Servicio          | Plataforma        | Descripción                            |
-| ----------------- | ----------------- | -------------------------------------- |
-| Frontend (React)  | **Vercel**        | SPA pública y panel de administración  |
-| Backend (Express) | **Render**        | API REST `/api/productos`              |
-| Base de datos     | **MongoDB Atlas** | Persistencia de productos vía Mongoose |
+| Servicio          | Plataforma        | Descripción                                          |
+| ----------------- | ----------------- | ---------------------------------------------------- |
+| Frontend (React)  | **Vercel**        | SPA pública y panel de administración                |
+| Backend (Express) | **Render**        | API REST de productos, usuarios, contacto e imágenes |
+| Base de datos     | **MongoDB Atlas** | Persistencia de productos vía Mongoose               |
 
 ---
 
@@ -37,11 +37,17 @@ El sistema implementa:
   - Hooks propios (`useProducts`) para el consumo de la API y el manejo de estado.
   - Ruteo dinámico con React Router (`/`, `/productos`, `/productos/:id`, `/contacto`, `/admin/...`).
   - Panel de administración para **crear, editar y eliminar productos**.
+  - **HeroUI** en los paneles de acceso y contacto (`Card`, `Tabs`, `TextField`, `Input`, `TextArea`, `Button`, `Separator`).
+  - **Material UI** para el sistema de alertas centralizado (`Snackbar`, `Alert`, `AlertTitle`), incluyendo avisos persistentes de sesión expirada y login requerido.
+  - **Gravity UI Icons** como librería de iconos unificada en navbar, footer, carrito, formularios y paneles.
+  - Navegación con retorno automático al inicio de la página al cambiar de ruta.
+  - El carrito exige sesión iniciada para finalizar la compra y muestra una alerta con acceso al login.
   - Interfaz mobile-first, validaciones y UI enfocada en la experiencia del usuario.
 
 - **Backend sólido con Node.js + Express.js + MongoDB:**
   - API RESTful centralizada y desacoplada en rutas, controladores, modelos y configuración.
   - **MongoDB** como base de datos NoSQL, conectada mediante **Mongoose**.
+  - Subida de imágenes con **Multer** y almacenamiento en **GridFS** (`product_images`) dentro del mismo cluster de MongoDB; `imagenUrl` guarda solo `/api/productos/imagenes/:id`.
   - Modelo `Product` con esquema tipado, validaciones (`required`, `min`) y `timestamps`.
   - CRUD completo de productos, manejo de errores y respuestas HTTP consistentes.
   - Script de **seed** para poblar la base de datos a partir de los datos iniciales.
@@ -50,6 +56,8 @@ El sistema implementa:
 
 - **Herramientas y calidad:**
   - **Prettier:** Formateo automático de código consistente.
+  - **ESLint:** Análisis estático en JS/JSX.
+  - **Node test runner:** Pruebas unitarias del backend (`node --test`).
   - **Husky + lint-staged + commitlint:** Hooks de pre-commit y validación de convenciones para mantener la base limpia.
   - **Trello:** Gestión ágil con 19 issues resueltas, trabajo continuo y equipo multidisciplinario.
   - **Git y GitHub:** Control de versiones, trabajo por ramas, revisiones colaborativas.
@@ -58,13 +66,13 @@ El sistema implementa:
 
 ## 🧱 Stack Tecnológico
 
-| Capa          | Tecnologías                                                                      |
-| ------------- | -------------------------------------------------------------------------------- |
-| Frontend      | React 19, React Router DOM 6, Vite 8, Tailwind CSS 4, HeroUI 3, Gravity UI Icons |
-| Backend       | Node.js 20+, Express 5, Mongoose 9, dotenv, CORS                                 |
-| Base de datos | MongoDB / MongoDB Atlas                                                          |
-| Calidad       | ESLint, Prettier, Husky, lint-staged, commitlint                                 |
-| Deploy        | Vercel (frontend) · Render (backend) · MongoDB Atlas (DB)                        |
+| Capa          | Tecnologías                                                                                                      |
+| ------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Frontend      | React 19, React Router DOM 6, Vite 8, Tailwind CSS 4, HeroUI 3, Material UI 9, Emotion 11, Gravity UI Icons 2.24 |
+| Backend       | Node.js 20+, Express 5, Mongoose 9, Multer 2, dotenv, CORS                                                       |
+| Base de datos | MongoDB / MongoDB Atlas, GridFS (`product_images`)                                                               |
+| Calidad       | ESLint, Prettier, Husky, lint-staged, commitlint, Node test runner                                               |
+| Deploy        | Vercel (frontend) · Render (backend) · MongoDB Atlas (DB)                                                        |
 
 ---
 
@@ -77,17 +85,23 @@ Muebler-a-Hermanos-Jota/
 │   │   └── img/                     # Imágenes servidas por Express en /img
 │   ├── src/
 │   │   ├── config/
-│   │   │   └── db.js                # Conexión reutilizable a MongoDB con Mongoose
+│   │   │   ├── db.js                # Conexión reutilizable a MongoDB con Mongoose
+│   │   │   └── imageStorage.js      # Multer + GridFSBucket para imágenes de productos
 │   │   ├── controllers/
-│   │   │   └── productosController.js  # Lógica CRUD de productos
+│   │   │   ├── productosController.js  # CRUD de productos e imágenes en GridFS
+│   │   │   ├── contactoController.js   # Mensajes de contacto
+│   │   │   └── usuariosController.js   # Perfil autenticado
 │   │   ├── data/
 │   │   │   └── productos.js         # Datos iniciales para el seed
 │   │   ├── middlewares/
 │   │   │   └── loggerMiddleware.js  # Log de cada request
 │   │   ├── models/
-│   │   │   └── Product.js           # Esquema y modelo de Mongoose
+│   │   │   ├── Product.js           # Esquema y modelo de Mongoose
+│   │   │   ├── User.js              # Usuarios, roles y hash de contraseña
+│   │   │   └── Contact.js           # Mensajes de contacto persistidos
 │   │   ├── routes/
-│   │   │   └── productosRoutes.js   # Rutas /api/productos
+│   │   │   ├── productosRoutes.js   # Rutas /api/productos e imágenes
+│   │   │   ├── registroRoutes.js, loginRoutes.js, usuariosRoutes.js, contactoRoutes.js
 │   │   ├── scripts/
 │   │   │   └── seedProductos.js     # Carga/actualiza productos en MongoDB
 │   │   └── server.js                # Servidor Express (desarrollo local)
@@ -99,15 +113,17 @@ Muebler-a-Hermanos-Jota/
 │   │   ├── index.html
 │   │   └── img/                     # Assets estáticos servidos en /img
 │   ├── src/
-│   │   ├── components/              # Navbar, Footer, ProductCard, ProductForm, CartPanel, etc.
+│   │   ├── auth/                    # AuthProvider, AuthContext y roles
+│   │   ├── components/              # Navbar, Footer, CartPanel, AlertsProvider, AuthAlerts, ProductImageUpload, etc.
 │   │   ├── config/
-│   │   │   └── api.js               # URL base de la API (VITE_API_URL)
+│   │   │   └── api.js               # URL base de la API (VITE_API_URL) y helpers de imagen
 │   │   ├── hooks/
-│   │   │   └── useProducts.js       # Fetch y estado de productos
-│   │   ├── pages/                   # Home, catálogo, contacto, detalle y admin
-│   │   ├── App.jsx                  # Rutas y estado global del carrito
+│   │   │   ├── useProducts.js       # Fetch y estado de productos
+│   │   │   └── useAuthFetch.js      # Fetch autenticado con manejo de 401/403
+│   │   ├── pages/                   # Home, catálogo, contacto, login, perfil y admin
+│   │   ├── App.jsx                  # Rutas, carrito y scroll al inicio
 │   │   ├── App.css, styles.css      # Estilos
-│   │   └── index.js                 # Entrada de React
+│   │   └── index.jsx                # Entrada de React y providers
 │   └── package.json                 # Dependencias y scripts del frontend
 │
 ├── api/
@@ -131,16 +147,23 @@ Muebler-a-Hermanos-Jota/
 
 Base URL en producción: `https://backend-muebler-a-hermanos-jota.onrender.com/`
 
-| Método   | Endpoint             | Descripción                              |
-| -------- | -------------------- | ---------------------------------------- |
-| `GET`    | `/api/productos`     | Lista todos los productos                |
-| `GET`    | `/api/productos/:id` | Obtiene un producto por `_id` de MongoDB |
-| `POST`   | `/api/productos`     | Crea un producto                         |
-| `PUT`    | `/api/productos/:id` | Actualiza un producto                    |
-| `DELETE` | `/api/productos/:id` | Elimina un producto                      |
-| `GET`    | `/api/users/profile` | Obtiene el perfil autenticado            |
+| Método   | Endpoint                      | Descripción                                                |
+| -------- | ----------------------------- | ---------------------------------------------------------- |
+| `GET`    | `/api/productos`              | Lista todos los productos                                  |
+| `GET`    | `/api/productos/:id`          | Obtiene un producto por `_id` de MongoDB                   |
+| `POST`   | `/api/productos`              | Crea un producto (ADMIN)                                   |
+| `PUT`    | `/api/productos/:id`          | Actualiza un producto (ADMIN)                              |
+| `DELETE` | `/api/productos/:id`          | Elimina un producto (ADMIN)                                |
+| `POST`   | `/api/productos/imagenes`     | Sube una imagen con `multipart/form-data` (ADMIN) a GridFS |
+| `GET`    | `/api/productos/imagenes/:id` | Devuelve una imagen almacenada en GridFS                   |
+| `POST`   | `/registro`                   | Registra un usuario con rol `USER`                         |
+| `POST`   | `/login`                      | Devuelve un JWT y el perfil del usuario                    |
+| `GET`    | `/api/users/profile`          | Obtiene el perfil autenticado                              |
+| `POST`   | `/api/contacto`               | Guarda un mensaje de contacto                              |
 
 **Modelo `Product`:** `nombre` (requerido), `descripcion`, `precio` (requerido, ≥ 0), `stock` (≥ 0), `imagenUrl`, `medidas`, `detallesFabricacion`, `destacado` (boolean) y `timestamps` (`createdAt` / `updatedAt`).
+
+Las imágenes se suben automáticamente al elegir el archivo, se guardan en GridFS bajo el bucket `product_images` (`product_images.files` / `product_images.chunks`) y se sirven por `/api/productos/imagenes/:id`. Límite: **5 MB** por archivo en formatos **JPG, PNG, WebP o GIF**.
 
 ### Autenticación y roles
 
@@ -198,11 +221,13 @@ npm run seed
 
 ---
 
-### Interfaz y iconos
+### Interfaz, feedback e iconos
 
-- **HeroUI 3** aporta componentes React modernos junto con los estilos existentes. Los componentes actuales pueden mantenerse mientras se migra el diseño de forma incremental.
+- **HeroUI 3** aporta componentes React modernos. además de los estilos existentes, se usa en el panel de autenticación, el panel de contacto, tarjetas, botones, separadores y campos de formulario (`Card`, `Tabs`, `TextField`, `Input`, `TextArea`, `Label`, `FieldError`, `Description`, `Button`, `Separator`).
+- **Material UI 9** centraliza el feedback visual con `Snackbar`, `Alert` y `AlertTitle` en `AlertsProvider`. Soporta alertas persistentes para sesión expirada, acceso denegado y login requerido antes de finalizar la compra.
+- **Emotion 11** es el motor de estilos usado por Material UI (`@emotion/react` y `@emotion/styled`).
 - **Tailwind CSS 4** usa la importación `@import "tailwindcss"` en el CSS principal y se integra con Vite mediante `@tailwindcss/vite`.
-- **Gravity UI Icons 2.24** proporciona iconos React y SVG. Los componentes React se pueden importar de forma individual:
+- **Gravity UI Icons 2.24** proporciona iconos React y SVG para toda la interfaz. Los componentes React se pueden importar de forma individual:
 
 ```jsx
 import Cloud from '@gravity-ui/icons/Cloud';
@@ -306,6 +331,7 @@ npm run dev:client
 - Requiere **Node.js v20+**.
 - Usar siempre `npm install` al cambiar de rama principal.
 - No versionar el archivo `.env`: contiene credenciales de MongoDB.
+- Las imágenes de productos viven en GridFS; no se escriben archivos en el servidor. Para inspeccionarlas, revisá las colecciones `product_images.files` y `product_images.chunks`.
 - En Render, recordá cargar `MONGODB_URI` y ejecutar el seed la primera vez.
 - En Vercel, cada cambio en `VITE_API_URL` requiere un nuevo deploy (las variables de Vite se inyectan en build time).
 - ¡Revisá las issues y tareas resueltas en Trello para ver la evolución del trabajo colaborativo!

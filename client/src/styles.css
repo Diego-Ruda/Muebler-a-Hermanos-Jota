@@ -418,6 +418,10 @@ a {
   color: #fffaf3;
 }
 
+.auth-editorial .auth-home-link svg {
+  color: #f3c7a4;
+}
+
 .auth-content {
   display: flex;
   min-height: 0;
@@ -454,6 +458,10 @@ a {
 
 .auth-tabs [data-slot='tabs-tab'] {
   flex: 1;
+}
+
+.auth-tabs [data-slot='tabs-tab'] svg {
+  color: var(--primary-300);
 }
 
 .auth-panel {
@@ -499,35 +507,45 @@ a {
   margin-top: 0.35rem;
 }
 
+.auth-submit svg {
+  color: #fffaf3;
+}
+
 @media (max-width: 760px) {
   .auth-card {
     grid-template-columns: 1fr;
-    grid-template-rows: 250px minmax(0, 1fr);
-    height: 1080px;
+    grid-template-rows: auto auto;
+    height: auto;
   }
 
   .auth-editorial {
-    min-height: 250px;
-    height: 250px;
+    height: auto;
+    min-height: 0;
     padding: 1.5rem;
   }
 
   .auth-editorial-copy {
     margin: 0;
+    max-width: none;
   }
 
   .auth-editorial h1 {
-    max-width: 18rem;
     font-size: 2rem;
+    max-width: none;
   }
 
   .auth-editorial p {
-    max-width: 26rem;
+    max-width: none;
     margin-top: 0.75rem;
   }
 
   .auth-home-link {
-    margin-top: 1.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .auth-content {
+    justify-content: flex-start;
+    overflow: visible;
   }
 }
 
@@ -1901,13 +1919,51 @@ a {
 }
 
 @media (max-width: 760px) {
-  .contact-panel {
+  .contact-panel.auth-card {
+    height: auto;
     min-height: 0;
+    grid-template-rows: auto auto;
   }
 
   .contact-panel .auth-editorial {
     height: auto;
     min-height: 0;
+    padding: 1.5rem;
+  }
+
+  .contact-panel .auth-editorial-copy {
+    margin-bottom: 0;
+    margin-top: 0;
+    max-width: none;
+  }
+
+  .contact-panel .auth-editorial h1 {
+    font-size: clamp(1.75rem, 7vw, 2.25rem);
+    max-width: none;
+  }
+
+  .contact-panel .auth-editorial p {
+    margin-top: 0.75rem;
+  }
+
+  .contact-panel .contact-info-list {
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .contact-panel .contact-info-list span {
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+  }
+
+  .contact-panel .contact-info-list strong,
+  .contact-panel .contact-info-list a {
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-panel .auth-home-link {
+    margin-top: 1.25rem;
   }
 
   .contact-panel .auth-content {
@@ -3225,6 +3281,28 @@ button.btn-primary:disabled {
 
   .hero-title {
     font-size: clamp(1rem, 4.4vw, 2rem);
+  }
+
+  .hero-bottom {
+    padding-top: 2.75rem;
+  }
+
+  .hero-cta-button {
+    font-size: 0.78rem;
+    height: auto;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+    max-width: min(100%, 20rem);
+    min-height: 2.9rem;
+    padding: 0.7rem 1rem;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .hero-cta-button svg {
+    flex-shrink: 0;
+    height: 1rem;
+    width: 1rem;
   }
 
   .profile-detail-row {
